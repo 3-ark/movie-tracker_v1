@@ -7,15 +7,13 @@ import { KEY_LABELS, KeyBundle, KeyName, PassphraseChange, READ_KEYS, WRITE_KEYS
 import { FEATURES, FeatureSpec, isConfigured, isPartial, partialPhrase, setupState } from "./setup";
 import { describeFolder, folderState, matchFolders, normaliseFolder } from "./util/folders";
 import { checkAll, checkable } from "./checks";
-import { FieldContext, keyField, traktAppField } from "./ui/fields";
+import { FieldContext, keyField } from "./ui/fields";
 import {
 	HealthMap,
 	HealthInputs,
 	TESTABLE,
 	describeHealth,
-	describeTrakt,
 	featureHealth,
-	traktState,
 } from "./health";
 import { dailyStatus, previewLine, scanDaily, suggestDailyFolders } from "./util/dailynote";
 import { todayISO } from "./util/dates";
@@ -92,7 +90,6 @@ export interface ReelSettings {
 	 * secret, and the screen must be able to say whether you are signed in
 	 * without asking for a passphrase first.
 	 */
-	traktExpires: number;
 	/**
 	 * Which settings sections are expanded, by id.
 	 *
@@ -168,57 +165,6 @@ export interface ReelSettings {
 	/** Written into every new note's body so the file isn't empty. */
 	noteTemplate: string;
 
-	/* ---- Publishing --------------------------------------------------- */
-	/*
-	 * Nothing here turns anything on by itself.
-	 *
-	 * Every other setting in this file changes how your own vault looks to you.
-	 * These change what strangers can read, which is a different kind of thing,
-	 * and not one a default should decide. So the switches start off, the
-	 * confirm-before-posting switch starts on, and neither target can do
-	 * anything at all until you have gone and made a token for it yourself.
-	 */
-	publishTrakt: boolean;
-	publishMastodon: boolean;
-	/** Which instance to post to, e.g. "mastodon.social". Not a secret. */
-	mastodonHost: string;
-	/*
-	 * There is deliberately no "skip the confirmation" setting.
-	 *
-	 * 0.9.0 shipped one — `publishConfirm`, defaulting to true, with a toggle
-	 * in this very section — and nothing anywhere read it. The sheet confirmed
-	 * unconditionally, which was the correct behaviour attached to a lie: a
-	 * control that claims to govern something it does not.
-	 *
-	 * The fix is not to wire it up. Publishing is the one irreversible,
-	 * outward-facing thing this plugin does, the confirmation *is* the feature
-	 * rather than a speed bump in front of it, and a setting whose only purpose
-	 * is to remove it should not exist to be found later by someone in a hurry.
-	 * So the switch is gone and the guarantee is unconditional — and
-	 * `tests/publishguard.test.ts` now asserts that the sheet cannot be
-	 * bypassed, which is a much better home for the promise than a boolean.
-	 */
-	/** Send the star rating to Trakt alongside the review. */
-	publishRatings: boolean;
-	/** Appended to a Mastodon post, e.g. "#film #letterboxd". */
-	publishHashtags: string;
-	/**
-	 * Assume a review might spoil until told otherwise.
-	 *
-	 * Trakt requires every comment to declare this, and the honest default for
-	 * "I wrote down what I thought of a film I just finished" is yes.
-	 */
-	publishSpoilerDefault: boolean;
-
-	/* ---- Ask (OpenRouter) --------------------------------------------- */
-	/** Off until a key is added; no request is ever made without one. */
-	aiEnabled: boolean;
-	/** An OpenRouter model slug, e.g. "anthropic/claude-3.5-haiku". */
-	aiModel: string;
-	/** How many titles the shortlist hands the model. Bounds the cost. */
-	aiShortlist: number;
-	/** Remember what you asked, so a good question can be asked again. */
-	recentAsks: string[];
 }
 
 export const DEFAULT_SETTINGS: ReelSettings = {
@@ -247,7 +193,6 @@ export const DEFAULT_SETTINGS: ReelSettings = {
 	people: {},
 	lastTab: "library",
 	connectionHealth: {},
-	traktExpires: 0,
 	// Only Getting started. Everything else is one tap away and, on a fresh
 	// install, none of it is what you came for.
 	settingsOpen: ["setup"],
@@ -277,20 +222,6 @@ export const DEFAULT_SETTINGS: ReelSettings = {
 	language: "en-US",
 	noteTemplate: "\n## Notes\n\n",
 
-	publishTrakt: false,
-	publishMastodon: false,
-	mastodonHost: "",
-	publishRatings: true,
-	publishHashtags: "",
-	publishSpoilerDefault: true,
-
-	aiEnabled: false,
-	// Cheap, fast, and good enough to sort sixty one-line summaries by how well
-	// each answers a sentence, which is the whole of the job. A bigger model
-	// costs more per question without ranking a shortlist any better.
-	aiModel: "anthropic/claude-3.5-haiku",
-	aiShortlist: 60,
-	recentAsks: [],
 };
 
 const MODE_LABELS: Record<KeyMode, string> = {
@@ -409,7 +340,7 @@ export class ReelSettingTab extends PluginSettingTab {
 				 * section you can put away.
 				 */
 				pinned: setupState(this.plugin).blocked,
-				keywords: "setup first run guide walkthrough tmdb omdb trakt mastodon openrouter",
+				keywords: "setup first run guide walkthrough tmdb omdb",
 				summary: () => {
 					const st = setupState(this.plugin);
 					if (st.blocked) return "Reel needs a TMDB key";
@@ -1641,8 +1572,6 @@ export class ReelSettingTab extends PluginSettingTab {
 	private healthInputs(): HealthInputs {
 		return {
 			records: this.plugin.settings.connectionHealth,
-			hasTrakt: this.plugin.credentials.has("trakt"),
-			traktExpires: this.plugin.settings.traktExpires,
 			locked: this.plugin.credentials.needsUnlock,
 		};
 	}

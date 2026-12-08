@@ -74,24 +74,6 @@ ok("and is once the key is there", checkable(fakePlugin({ keys: ["tmdb"] }) as n
 ok("a service with no key is not", !checkable(bare as never, "omdb"));
 ok("and is once the key is saved", checkable(fakePlugin({ keys: ["omdb"] }) as never, "omdb"));
 
-/*
- * The exception that the whole module is shaped around.
- */
-ok("Mastodon with no server is not checkable", !checkable(fakePlugin({ keys: ["mastodon"] }) as never, "mastodon"));
-ok(
-	"Mastodon with a server is, token or not",
-	checkable(fakePlugin({ host: "mastodon.social" }) as never, "mastodon")
-);
-// The habitual slashes people type must not decide this either way.
-ok("a messy server address still counts", checkable(fakePlugin({ host: "https://mastodon.social/" }) as never, "mastodon"));
-
-/*
- * Trakt is gated on being signed in. Testing a sign-in nobody has made would
- * record a failure about a state you are not in, and "Not signed in" is
- * already what the row says.
- */
-ok("Trakt needs a session", !checkable(bare as never, "trakt"));
-ok("and has one once signed in", checkable(fakePlugin({ keys: ["trakt"] }) as never, "trakt"));
 
 // A feature with no check at all is never checkable, whatever is stored.
 ok("an unlistable feature is never checkable", !checkable(fakePlugin({ keys: ["letterboxd"] }) as never, "letterboxd" as never));
@@ -109,22 +91,10 @@ ok("an unlistable feature is never checkable", !checkable(fakePlugin({ keys: ["l
  * down five failures reading "Cancelled" if you declined it. Declining to type
  * a password is not a broken connection to five services.
  */
-const sealed = fakePlugin({ keys: ["tmdb", "omdb", "dtdd", "openrouter", "trakt"], locked: true });
+const sealed = fakePlugin({ keys: ["tmdb", "omdb", "dtdd"], locked: true });
 
 ok("a locked TMDB key is not checkable", !checkable(sealed as never, "tmdb"));
 ok("nor a locked OMDb key", !checkable(sealed as never, "omdb"));
-ok("nor a locked OpenRouter key", !checkable(sealed as never, "openrouter"));
-ok("nor a Trakt session whose token cannot be read", !checkable(sealed as never, "trakt"));
-
-/*
- * Mastodon is the exception and it is the same exception as always: the check
- * asks whether the server exists, which needs the address, not the token. A
- * sealed vault stops five checks, not six.
- */
-ok(
-	"Mastodon is still checkable while locked",
-	checkable(fakePlugin({ host: "mastodon.social", locked: true }) as never, "mastodon")
-);
 
 // And unlocking is all it takes: nothing else about the fixture changes.
 ok("unlocking makes the same keys checkable", checkable(fakePlugin({ keys: ["tmdb"], locked: false }) as never, "tmdb"));

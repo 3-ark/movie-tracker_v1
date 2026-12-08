@@ -315,8 +315,6 @@ export class SetupSheet extends Modal {
 			this.spec.id,
 			{
 				records: s.connectionHealth,
-				hasTrakt: this.plugin.credentials.has("trakt"),
-				traktExpires: s.traktExpires,
 				locked: this.plugin.credentials.needsUnlock,
 			},
 			Date.now()

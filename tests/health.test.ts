@@ -197,15 +197,7 @@ eq("an unqualified pass is unchanged", describeHealth({ at: NOW, ok: true }, tru
  * network and is readable while the vault is locked, so it stays what the row
  * says on every render; the request is what a check adds.
  */
-ok("Ask can be verified", TESTABLE.includes("openrouter"));
-ok("Mastodon can be verified", TESTABLE.includes("mastodon"));
-ok("Trakt can be verified too", TESTABLE.includes("trakt"));
-// The passive answer still comes from the token, with no check recorded.
-ok(
-	"and still answers from its token when nothing has been checked",
-	featureHealth("trakt", { records: {}, hasTrakt: true, traktExpires: NOW + 60 * 24 * 60 * 60 * 1000, locked: false }, NOW)?.text ===
-		"Signed in"
-);
+
 
 /* ---- revoked is not expired ------------------------------------------ */
 
@@ -250,16 +242,11 @@ ok("and is still fine", describeTrakt(LIVE, NOW, accepted).tone === "ok");
  * refused — in a plugin whose recurring bug is two screens disagreeing about
  * whether something works.
  */
-const INPUTS = { records: { trakt: refused }, hasTrakt: true, traktExpires: NOW + 60 * 24 * 60 * 60 * 1000, locked: false };
-
-ok("the router routes Trakt through its own description", featureHealth("trakt", INPUTS, NOW)?.tone === "warn");
-ok("and agrees with calling it directly", featureHealth("trakt", INPUTS, NOW)?.text === describeTrakt(LIVE, NOW, refused).text);
-eq("a feature nothing can report on says nothing", featureHealth("letterboxd" as never, { records: {}, hasTrakt: false, traktExpires: 0, locked: false }, NOW), null);
+eq("a feature nothing can report on says nothing", featureHealth("letterboxd" as never, { records: {}, locked: false }, NOW), null);
 ok(
 	"an ordinary feature describes its record",
-	featureHealth("tmdb", { records: { tmdb: { at: NOW, ok: true } }, hasTrakt: false, traktExpires: 0, locked: false }, NOW)?.tone === "ok"
+	featureHealth("tmdb", { records: { tmdb: { at: NOW, ok: true } }, locked: false }, NOW)?.tone === "ok"
 );
-ok("Trakt is testable now", TESTABLE.includes("trakt"));
 
 /* ---- sealed keys are not failed keys --------------------------------- */
 
@@ -273,7 +260,7 @@ ok("Trakt is testable now", TESTABLE.includes("trakt"));
  * answer for a key nobody has tried and the wrong one for a key nobody *can*
  * try, and from the outside the two states look identical.
  */
-const SEALED = { records: {}, hasTrakt: false, traktExpires: 0, locked: true };
+const SEALED = { records: {}, locked: true };
 
 ok("a locked key says it is locked", featureHealth("tmdb", SEALED, NOW)?.text.includes("locked") === true);
 ok("and offers the way out", featureHealth("tmdb", SEALED, NOW)?.text.includes("unlock") === true);
@@ -290,36 +277,17 @@ ok("and is not painted as a problem", featureHealth("tmdb", SEALED, NOW)?.tone =
  */
 ok(
 	"every other key-backed check says it is locked",
-	NEEDS_KEY_TO_CHECK.filter((id) => id !== "trakt").every((id) => featureHealth(id, SEALED, NOW)?.text.includes("locked"))
+	NEEDS_KEY_TO_CHECK.every((id) => featureHealth(id, SEALED, NOW)?.text.includes("locked"))
 );
-ok("and Trakt answers from its token instead", featureHealth("trakt", SEALED, NOW)?.text === "Not signed in");
-
-/*
- * Mastodon is the exception, and it is the exception it has always been: its
- * check asks the server whether it exists, which needs the address and not the
- * token. A sealed vault stops five checks, not six.
- */
-ok("Mastodon is checkable while locked", !NEEDS_KEY_TO_CHECK.includes("mastodon"));
-ok("so it says what it always says", featureHealth("mastodon", SEALED, NOW)?.text === "Not checked yet");
 
 /*
  * A result recorded before the lock is still true about the moment it was
  * taken. Replacing it with the lock notice would throw away the only evidence
  * the screen has, in the one state where it can gather no more.
  */
-const WAS_FINE = { records: { tmdb: { at: NOW - 60 * 1000, ok: true } }, hasTrakt: false, traktExpires: 0, locked: true };
+const WAS_FINE = { records: { tmdb: { at: NOW - 60 * 1000, ok: true } }, locked: true };
 ok("an earlier pass survives the lock", featureHealth("tmdb", WAS_FINE, NOW)?.text.includes("Working") === true);
 ok("and is still reported as a pass", featureHealth("tmdb", WAS_FINE, NOW)?.tone === "ok");
-
-/*
- * Trakt keeps answering from its expiry, which is stored outside the blob for
- * exactly this reason: a settings row should not cost a passphrase.
- */
-ok(
-	"Trakt still answers while locked",
-	featureHealth("trakt", { records: {}, hasTrakt: true, traktExpires: NOW + 60 * 24 * 60 * 60 * 1000, locked: true }, NOW)?.text ===
-		"Signed in"
-);
 
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);

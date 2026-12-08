@@ -228,18 +228,6 @@ export function traktAppField(el: HTMLElement, ctx: FieldContext, opts: KeyField
  * the switch beside the key makes the difference visible at the moment it is
  * decided.
  */
-export function askEnabledField(el: HTMLElement, ctx: FieldContext): void {
-	new Setting(el)
-		.setName("Enable Ask")
-		.setDesc("Off by default. With this off, no request is ever made, key or no key.")
-		.addToggle((t) =>
-			t.setValue(ctx.plugin.settings.aiEnabled).onChange(async (v) => {
-				ctx.plugin.settings.aiEnabled = v;
-				await ctx.plugin.saveSettings();
-				ctx.onChanged();
-			})
-		);
-}
 
 /**
  * The switch that decides whether a destination exists at all.
@@ -254,19 +242,6 @@ export function askEnabledField(el: HTMLElement, ctx: FieldContext): void {
  * A guide that cannot leave you with a working feature is not a walkthrough,
  * it is a list of prerequisites.
  */
-export function publishEnabledField(el: HTMLElement, ctx: FieldContext, id: "trakt" | "mastodon", label: string): void {
-	const key = id === "trakt" ? "publishTrakt" : "publishMastodon";
-	new Setting(el)
-		.setName(`Publish to ${label}`)
-		.setDesc("Off by default. With this off there is no Publish button, key or no key.")
-		.addToggle((t) =>
-			t.setValue(ctx.plugin.settings[key]).onChange(async (v) => {
-				ctx.plugin.settings[key] = v;
-				await ctx.plugin.saveSettings();
-				ctx.onChanged();
-			})
-		);
-}
 
 /**
  * Everything a given guide needs in order to be finishable, in step order.
@@ -288,13 +263,6 @@ export function setupFields(el: HTMLElement, ctx: FieldContext, spec: FeatureSpe
 		case "dtdd":
 			keyField(el, ctx, "dtdd", "DoesTheDogDie key", "Pasted here, encrypted in your vault.");
 			return;
-		case "openrouter":
-			// Key first, then the switch, which is the order the last step
-			// gives them in.
-			keyField(el, ctx, "openrouter", "OpenRouter key", "Pasted here, encrypted in your vault.");
-			askEnabledField(el, ctx);
-			return;
-
 		default:
 			return;
 	}

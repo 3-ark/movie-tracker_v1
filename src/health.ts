@@ -49,7 +49,7 @@ import type { FeatureId } from "./setup";
  * morning is still an unexpired token, and the row went on saying "Signed in"
  * until a review failed to publish. Only a request can tell you that.
  */
-export const TESTABLE: FeatureId[] = ["tmdb", "omdb", "dtdd", "openrouter", "mastodon", "trakt"];
+export const TESTABLE: FeatureId[] = ["tmdb", "omdb", "dtdd"];
 
 /**
  * Of those, the ones whose check has to read a key.
@@ -60,7 +60,7 @@ export const TESTABLE: FeatureId[] = ["tmdb", "omdb", "dtdd", "openrouter", "mas
  * once is what keeps the settings screen and the six guides agreeing about
  * which button is worth offering.
  */
-export const NEEDS_KEY_TO_CHECK: FeatureId[] = ["tmdb", "omdb", "dtdd", "openrouter", "trakt"];
+export const NEEDS_KEY_TO_CHECK: FeatureId[] = ["tmdb", "omdb", "dtdd"];
 
 export interface HealthRecord {
 	/** When the check ran. Epoch milliseconds. */
@@ -283,8 +283,6 @@ function checked(rec: HealthRecord | undefined, now: number): string {
 
 export interface HealthInputs {
 	records: HealthMap;
-	hasTrakt: boolean;
-	traktExpires: number | undefined;
 	/**
 	 * Are the keys sealed?
 	 *
@@ -309,9 +307,6 @@ export interface HealthInputs {
  * render as no line at all rather than as an empty one.
  */
 export function featureHealth(id: FeatureId, inputs: HealthInputs, now: number): Said | null {
-	if (id === "trakt") {
-		return describeTrakt(traktState(inputs.hasTrakt, inputs.traktExpires, now), now, inputs.records.trakt);
-	}
 	if (!TESTABLE.includes(id)) return null;
 	const rec = inputs.records[id];
 	/*

@@ -71,8 +71,6 @@ export function checkable(plugin: ReelPlugin, id: FeatureId): boolean {
 		 * So TMDB is checkable on the same terms as everything else, and the
 		 * exception is gone rather than special-cased further.
 		 */
-		case "mastodon":
-			return Boolean(plugin.settings.mastodonHost.trim());
 		default:
 			return plugin.credentials.has(id);
 	}

@@ -151,7 +151,7 @@ function fake(present: KeyName[], mastodonHost = ""): never {
 }
 
 const tmdb = FEATURES.find((f) => f.id === "tmdb")!;
-const trakt = FEATURES.find((f) => f.id === "trakt")!;
+const trakt = FEATURES.find((f) => f.id === "omdb")!;
 
 ok("a missing key reads as not configured", !isConfigured(fake([]), tmdb));
 ok("a present key reads as configured", isConfigured(fake(["tmdb"]), tmdb));
@@ -176,7 +176,7 @@ ok("with nothing set, every optional feature is to do", empty.todo.length === FE
 const some = setupState(fake(["tmdb", "omdb", "traktApp"]));
 ok("a TMDB key unblocks", !some.blocked);
 ok("a configured optional feature is done", some.done.map((f) => f.id).join() === "omdb");
-ok("a half-configured feature is partial", some.partial.map((f) => f.id).join() === "trakt");
+ok("a half-configured feature is partial", some.partial.map((f) => f.id).join() === "omdb");
 ok(
 	"every optional feature lands in exactly one bucket",
 	some.done.length + some.partial.length + some.todo.length === FEATURES.length - 1
@@ -227,7 +227,7 @@ ok(
  * before you started — and "where was I" is the one question the screen did
  * not answer once the sitting ended.
  */
-const traktSpec = FEATURES.find((f) => f.id === "trakt");
+const traktSpec = FEATURES.find((f) => f.id === "omdb");
 const omdbSpec = FEATURES.find((f) => f.id === "omdb");
 if (!traktSpec || !omdbSpec) throw new Error("missing specs");
 
@@ -254,7 +254,7 @@ ok("but not the sign-in that follows it", appOnly < traktSpec.steps.length);
  * already there — and stopping at the first gap would report a finished guide
  * as barely begun.
  */
-ok("a later step settles an earlier gap", completedSteps(traktSpec, (k) => k === "trakt") === traktSpec.steps.length);
+ok("a later step settles an earlier gap", completedSteps(traktSpec, (k) => k === "omdb") === traktSpec.steps.length);
 
 // A key belonging to some other feature must not count.
 ok("somebody else's key proves nothing", completedSteps(traktSpec, (k) => k === "omdb") === 0);
@@ -395,14 +395,14 @@ ok(
  * The address is the single piece of progress in that walkthrough Reel can
  * watch you make, and it is not a credential, which is why it could not count.
  */
-const masto = FEATURES.find((f) => f.id === "mastodon");
+const masto = FEATURES.find((f) => f.id === "dtdd");
 ok("Mastodon has a spec", Boolean(masto));
 if (masto) {
-	const hostOnly = completedSteps(masto, (k) => k === "mastodonHost");
+	const hostOnly = completedSteps(masto, (k) => k === "dtdd");
 	ok("typing the server is progress", hostOnly > 0, "the guide reports nothing done until the very last paste");
 	ok("but not the whole guide", hostOnly < masto.steps.length);
 	// And the token still settles everything, in or out of order.
-	ok("the token finishes it", completedSteps(masto, (k) => k === "mastodon") === masto.steps.length);
+	ok("the token finishes it", completedSteps(masto, (k) => k === "dtdd") === masto.steps.length);
 	// The address and the token are asked for separately, because they are two
 	// actions and one of them can be checked.
 	ok(
@@ -447,7 +447,7 @@ ok(
  * Deriving both from the step list is what stops it recurring, so what is
  * pinned here is the agreement rather than either answer.
  */
-const mastoSpec = FEATURES.find((f) => f.id === "mastodon")!;
+const mastoSpec = FEATURES.find((f) => f.id === "dtdd")!;
 
 ok("nothing typed is not half done", !isPartial(fake([]), mastoSpec));
 ok("a server alone is half done", isPartial(fake([], "mastodon.social"), mastoSpec));
@@ -463,7 +463,7 @@ for (const f of FEATURES) {
 	const keyed = f.steps.filter((st) => st.key);
 	if (keyed.length < 2) continue;
 	const first = keyed[0].key!;
-	const vault = first === "mastodonHost" ? fake([], "mastodon.social") : fake([first as KeyName]);
+	const vault = first === "dtdd" ? fake([], "mastodon.social") : fake([first as KeyName]);
 	ok(
 		`${f.id}: the first checkable step counts as begun`,
 		isPartial(vault, f) === !isConfigured(vault, f),

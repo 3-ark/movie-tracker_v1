@@ -29,7 +29,7 @@
 import type ReelPlugin from "./main";
 import type { KeyName } from "./credentials";
 
-export type FeatureId = "tmdb" | "omdb" | "dtdd" | "openrouter" | "trakt" | "mastodon";
+export type FeatureId = "tmdb" | "omdb" | "dtdd";
 
 /**
  * What a step can be proved by: a stored credential, or Mastodon's server.
@@ -37,7 +37,7 @@ export type FeatureId = "tmdb" | "omdb" | "dtdd" | "openrouter" | "trakt" | "mas
  * A union rather than widening to `string`, so a typo in a spec is a compile
  * error rather than a step that can never tick.
  */
-export type StepProof = KeyName | "mastodonHost";
+export type StepProof = KeyName;
 
 export interface SetupStep {
 	/** One instruction, imperative, in the order you do it. */
@@ -169,92 +169,7 @@ export const FEATURES: FeatureSpec[] = [
 			{ text: "Paste the key below and press Save.", key: "dtdd" },
 		],
 	},
-	{
-		id: "openrouter",
-		name: "OpenRouter",
-		gives: "Ask — describe what you feel like watching and Reel finds it in your own library.",
-		essential: false,
-		effort: "2 minutes, and you pay per question",
-		sends:
-			"Your question, plus a shortlist of titles from your library — names, years, genres, runtimes and your ratings. " +
-			"Never your reviews, your watch dates or your file paths.",
-		keys: ["openrouter"],
-		steps: [
-			{ text: "Create an OpenRouter account.", url: "https://openrouter.ai/" },
-			{
-				text: "Add some credit. Questions cost a fraction of a penny each on the default model.",
-				url: "https://openrouter.ai/credits",
-				note: "Reel shows what every question cost in tokens, so this is checkable rather than a mystery bill.",
-			},
-			{ text: "Create an API key and copy it.", url: "https://openrouter.ai/keys" },
-			{ text: "Paste it below, press Save, then turn Ask on.", key: "openrouter" },
-		],
-	},
-	{
-		id: "trakt",
-		name: "Trakt",
-		gives: "Publishing a review to a public film profile, with your star rating alongside.",
-		essential: false,
-		effort: "5 minutes, free",
-		sends: "Only what you explicitly publish: one review's text, your rating, and the title's id. Nothing automatic.",
-		keys: ["traktApp", "trakt"],
-		steps: [
-			{ text: "Create a Trakt account, if you don't have one.", url: "https://trakt.tv/auth/join" },
-			{
-				text: "Create an application. Any name will do — it is yours and nobody else sees it.",
-				url: "https://trakt.tv/oauth/applications/new",
-				note: "Reel asks you to register your own rather than shipping one, because Trakt's sign-in needs a client secret, and a secret compiled into an open-source plugin is printed in the repository for anyone to read.",
-			},
-			{
-				text: "Set the Redirect URI to exactly this:",
-				copy: "urn:ietf:wg:oauth:2.0:oob",
-				note: "This is the standard value for an app with no website to return to. Getting it wrong is the usual reason sign-in fails.",
-			},
-			{
-				text: "Save the application, then copy its Client ID and Client Secret into the two fields below.",
-				key: "traktApp",
-			},
-			{
-				text: "Press Sign in. Trakt shows a short code — type it on any device, and Reel waits for you.",
-				key: "trakt",
-				note: "No redirect back to the app is needed, which is what makes this work on a phone at all.",
-			},
-		],
-	},
-	{
-		id: "mastodon",
-		name: "Mastodon",
-		gives: "Publishing a review as a public post, with the title, your stars and the text.",
-		essential: false,
-		effort: "3 minutes, free",
-		sends: "Only what you explicitly publish: one post. Nothing automatic.",
-		keys: ["mastodon"],
-		steps: [
-			{
-				text: "Open your instance's development settings — that's your own server, e.g. mastodon.social/settings/applications.",
-				note: "Reel needs the server you post from; there is no central Mastodon.",
-			},
-			{ text: "Create a new application. Any name and website will do." },
-			{
-				text: "Tick only this scope, and untick the rest:",
-				copy: "write:statuses",
-				note: "The defaults include read access to your whole timeline and follow list. Reel never needs either, and a token that can only post is a token that can only post.",
-			},
-			{ text: "Submit, open the application, and copy “Your access token”." },
-			/*
-			 * Two steps, because they were two actions.
-			 *
-			 * "Enter your instance's address and paste the token below" asked
-			 * for both in one line and could only be ticked by the token, so
-			 * somebody who had typed their server and gone off to make a token
-			 * came back to a guide reporting nothing done at all. The address
-			 * is the one thing in this walkthrough Reel can watch you do.
-			 */
-			{ text: "Enter your instance's address below.", key: "mastodonHost" },
-			{ text: "Paste the access token below.", key: "mastodon" },
-		],
-	},
-];
+	];
 
 export function featureById(id: FeatureId): FeatureSpec | undefined {
 	return FEATURES.find((f) => f.id === id);
@@ -313,7 +228,6 @@ export function isConfigured(plugin: ReelPlugin, spec: FeatureSpec): boolean {
  * picture can be drawn before anybody is asked for a passphrase.
  */
 export function proves(plugin: ReelPlugin, k: StepProof): boolean {
-	if (k === "mastodonHost") return Boolean(plugin.settings.mastodonHost.trim());
 	return plugin.credentials.has(k);
 }
 
