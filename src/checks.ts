@@ -22,7 +22,6 @@
 import type ReelPlugin from "./main";
 import type { HealthRecord } from "./health";
 import { NEEDS_KEY_TO_CHECK, TESTABLE } from "./health";
-import { normaliseHost } from "./publish/mastodon";
 import { redact } from "./secrets";
 import type { FeatureId } from "./setup";
 
@@ -73,7 +72,7 @@ export function checkable(plugin: ReelPlugin, id: FeatureId): boolean {
 		 * exception is gone rather than special-cased further.
 		 */
 		case "mastodon":
-			return Boolean(normaliseHost(plugin.settings.mastodonHost));
+			return Boolean(plugin.settings.mastodonHost.trim());
 		default:
 			return plugin.credentials.has(id);
 	}
@@ -88,12 +87,6 @@ async function run(plugin: ReelPlugin, id: FeatureId): Promise<CheckOutcome> {
 			return plugin.omdb.test();
 		case "dtdd":
 			return plugin.dtdd.test();
-		case "openrouter":
-			return plugin.ai.test();
-		case "mastodon":
-			return plugin.publish.mastodon.test();
-		case "trakt":
-			return plugin.publish.trakt.test();
 		default:
 			return { ok: false, error: "Nothing to check." };
 	}

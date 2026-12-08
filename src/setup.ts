@@ -28,7 +28,6 @@
 
 import type ReelPlugin from "./main";
 import type { KeyName } from "./credentials";
-import { normaliseHost } from "./publish/mastodon";
 
 export type FeatureId = "tmdb" | "omdb" | "dtdd" | "openrouter" | "trakt" | "mastodon";
 
@@ -314,7 +313,7 @@ export function isConfigured(plugin: ReelPlugin, spec: FeatureSpec): boolean {
  * picture can be drawn before anybody is asked for a passphrase.
  */
 export function proves(plugin: ReelPlugin, k: StepProof): boolean {
-	if (k === "mastodonHost") return Boolean(normaliseHost(plugin.settings.mastodonHost));
+	if (k === "mastodonHost") return Boolean(plugin.settings.mastodonHost.trim());
 	return plugin.credentials.has(k);
 }
 

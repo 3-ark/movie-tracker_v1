@@ -25,7 +25,6 @@ import { sortEntries } from "./render/query";
 import { redact } from "./secrets";
 import { renderEmpty } from "./ui/empty";
 import { paintReviews } from "./ui/reviewPane";
-import { openAsk } from "./ui/askSheet";
 import { paintHero } from "./ui/hero";
 import { setSelected } from "./ui/a11y";
 import { suggestions, rememberSearch } from "./util/suggest";
@@ -1061,16 +1060,6 @@ export class ReelView extends ItemView {
 		 * advertising features you have not set up.
 		 */
 		if (showSort) this.paintSortControls(bar);
-
-		if (this.plugin.ai.configured) {
-			const askBtn = bar.createEl("button", {
-				cls: "reel-chip reel-ask-btn",
-				attr: { type: "button", "aria-label": "Ask for something to watch" },
-			});
-			setIcon(askBtn.createSpan({ cls: "reel-filter-btn-icon" }), "sparkles");
-			askBtn.createSpan({ text: "Ask" });
-			askBtn.addEventListener("click", () => openAsk(this.plugin, (entry) => this.openDetail(entry)));
-		}
 
 
 		/*

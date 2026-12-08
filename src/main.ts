@@ -16,9 +16,6 @@ import { UndoService } from "./undo";
 import { SwatchStore } from "./swatches";
 import { reportFailure, offline } from "./ui/failure";
 import { PeopleStore } from "./people";
-import { PublishService } from "./publish";
-import { OpenRouterClient } from "./ai/openrouter";
-import { openAsk } from "./ui/askSheet";
 import { STARTER_BASES } from "./bases";
 import { SearchModal } from "./ui/searchModal";
 import { RecipeSheet } from "./ui/recipeSheet";
@@ -69,10 +66,6 @@ export default class ReelPlugin extends Plugin {
 	undo!: UndoService;
 	swatches!: SwatchStore;
 	people!: PeopleStore;
-	/** Sending a review out of the vault. Does nothing until configured. */
-	publish!: PublishService;
-	/** The one non-deterministic corner of the app. Off without a key. */
-	ai!: OpenRouterClient;
 
 
 	async onload(): Promise<void> {
@@ -90,8 +83,6 @@ export default class ReelPlugin extends Plugin {
 		this.discover = new DiscoverEngine(this);
 		this.swatches = new SwatchStore();
 		this.people = new PeopleStore(this);
-		this.publish = new PublishService(this);
-		this.ai = new OpenRouterClient(this);
 		this.undo = new UndoService(this);
 		// Steps hold a path, and a path stops meaning anything the moment the
 		// note behind it is renamed or deleted.
@@ -471,12 +462,7 @@ export default class ReelPlugin extends Plugin {
 		 * once a key exists — see `paintFilterBar` — and this command covers the
 		 * keyboard and the rest of the app.
 		 */
-		this.addCommand({
-			id: "ask",
-			name: "Ask for something to watch",
-			icon: "sparkles",
-			callback: () => openAsk(this, (entry) => void this.openDetail(entry)),
-		});
+
 
 		/*
 		 * What the layout thinks it is, on the device it is running on.

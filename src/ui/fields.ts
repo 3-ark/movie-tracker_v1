@@ -26,10 +26,8 @@
 
 import { App, Notice, Setting, debounce } from "obsidian";
 import { confirm } from "./confirm";
-import { TraktSignIn } from "./traktSignIn";
 import type ReelPlugin from "../main";
 import { KEY_LABELS, KeyName } from "../credentials";
-import { normaliseHost } from "../publish/mastodon";
 import type { FeatureSpec } from "../setup";
 
 export interface FieldContext {
@@ -215,57 +213,6 @@ export function traktAppField(el: HTMLElement, ctx: FieldContext, opts: KeyField
  * to identify itself with until then — and a button that fails when pressed
  * teaches people the feature is broken rather than that a step is missing.
  */
-export function traktSignInField(el: HTMLElement, ctx: FieldContext): void {
-	const hasApp = ctx.plugin.credentials.has("traktApp");
-	const signedIn = ctx.plugin.credentials.has("trakt");
-
-	new Setting(el)
-		.setName(signedIn ? "Signed in to Trakt" : "Sign in to Trakt")
-		.setDesc(
-			hasApp
-				? "Trakt shows a short code. Type it on any device — Reel waits."
-				: "Save the application above first; the sign-in needs it."
-		)
-		.addButton((b) => {
-			b.setButtonText(signedIn ? "Sign in again" : "Sign in");
-			if (!signedIn) b.setCta();
-			b.setDisabled(!hasApp);
-			b.onClick(async () => {
-				const app = await ctx.plugin.publish.app();
-				if (!app) {
-					new Notice("Reel: couldn't read the Trakt application.");
-					return;
-				}
-				new TraktSignIn(ctx.app, ctx.plugin, app, (ok) => {
-					if (ok) ctx.onChanged();
-				}).open();
-			});
-		});
-}
-
-/**
- * Which server you post to. Not a secret, so not encrypted.
- *
- * Debounced rather than saved per keystroke: this writes the same file that
- * holds the encrypted keys, and rewriting it once per character to record a
- * hostname is work nobody asked for.
- */
-export function mastodonHostField(el: HTMLElement, ctx: FieldContext): void {
-	new Setting(el)
-		.setName("Instance")
-		.setDesc("The server you post from, e.g. mastodon.social. Not a secret, so it isn't encrypted.")
-		.addText((t) =>
-			t
-				.setPlaceholder("mastodon.social")
-				.setValue(ctx.plugin.settings.mastodonHost)
-				.onChange(
-					debounce(async (v: string) => {
-						ctx.plugin.settings.mastodonHost = normaliseHost(v);
-						await ctx.plugin.saveSettings();
-					}, 500)
-				)
-		);
-}
 
 /**
  * The switch that decides whether Ask may make a request at all.
@@ -347,18 +294,7 @@ export function setupFields(el: HTMLElement, ctx: FieldContext, spec: FeatureSpe
 			keyField(el, ctx, "openrouter", "OpenRouter key", "Pasted here, encrypted in your vault.");
 			askEnabledField(el, ctx);
 			return;
-		case "trakt":
-			traktAppField(el, ctx);
-			traktSignInField(el, ctx);
-			// Last, because it is the control with any effect and it has
-			// nothing to switch on until the two above are done.
-			publishEnabledField(el, ctx, "trakt", "Trakt");
-			return;
-		case "mastodon":
-			mastodonHostField(el, ctx);
-			keyField(el, ctx, "mastodon", "Access token", "The token from step 4, encrypted in your vault.");
-			publishEnabledField(el, ctx, "mastodon", "Mastodon");
-			return;
+
 		default:
 			return;
 	}
