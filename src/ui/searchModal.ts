@@ -138,7 +138,7 @@ export class SearchModal extends SuggestModal<TmdbSearchResult> {
 		if (item.vote_average) meta.createSpan({ cls: "reel-dim", text: `★ ${item.vote_average.toFixed(1)}` });
 	}
 
-	async onChooseSuggestion(item: TmdbSearchResult): Promise<void> {
+	onChooseSuggestion(item: TmdbSearchResult): void {
 		// A picker, not an add: hand the choice back and write nothing.
 		if (this.opts.onPick) {
 			this.opts.onPick(item);

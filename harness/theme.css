@@ -63,7 +63,6 @@ html, body {
 /* The view fills the pane in Obsidian; here it fills the window, so the
    scroll behaviour and the sticky footers are the same. */
 #app, .reel-view {
-	height: 100vh;
 	height: 100dvh;
 }
 

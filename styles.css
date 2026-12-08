@@ -7729,7 +7729,6 @@ input.reel-input {
  * use here. The solid colour stays as a fallback: without it, a browser that
  * ignores the filter would render text over a photograph. */
 .reel-view:not(.is-w620) .reel-detail-bar {
-	background: var(--background-primary);
 	background: color-mix(in srgb, var(--background-primary) 82%, transparent);
 	border-bottom: 1px solid var(--background-modifier-border);
 	/* Clear of the measured chrome, so it pins where the content starts rather

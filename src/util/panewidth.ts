@@ -320,7 +320,7 @@ export function sheetFit(): () => void {
  */
 export function typingLift(): () => void {
 	const isField = (el: EventTarget | null): el is HTMLElement =>
-		el instanceof HTMLElement && (el instanceof HTMLTextAreaElement || (el instanceof HTMLInputElement && !/^(checkbox|radio|button|range|color|file)$/.test(el.type)));
+		el instanceof Node && el.instanceOf(HTMLElement) && (el.instanceOf(HTMLTextAreaElement) || (el.instanceOf(HTMLInputElement) && !/^(checkbox|radio|button|range|color|file)$/.test(el.type)));
 
 	/**
 	 * Only for a webview that reports the keyboard through visualViewport. The
@@ -414,7 +414,7 @@ export function sizeBody(view: HTMLElement, body: HTMLElement): void {
 
 	let used = 0;
 	for (const child of Array.from(view.children)) {
-		if (child === body || !(child instanceof HTMLElement)) continue;
+		if (child === body || !child.instanceOf(HTMLElement)) continue;
 		if (getComputedStyle(child).display === "none") continue;
 		used += child.getBoundingClientRect().height;
 	}
