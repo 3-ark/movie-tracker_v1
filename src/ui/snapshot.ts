@@ -60,7 +60,7 @@ function name(el: Element): string {
  * beneath it, and never the value of anything that smells like a credential.
  */
 function ownText(el: Element): string {
-	if (el instanceof HTMLInputElement) {
+	if (el.instanceOf(HTMLInputElement)) {
 		if (el.type === "password") return "«password»";
 		const hint = `${el.name} ${el.id} ${el.placeholder} ${el.className}`;
 		if (SECRET_HINT.test(hint)) return `«withheld: ${el.placeholder || el.type}»`;

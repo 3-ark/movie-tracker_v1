@@ -1002,7 +1002,7 @@ export class ReelSettingTab extends PluginSettingTab {
 		 * which is worse than no warning, because it reads as a bug and
 		 * invites you to disbelieve the rest of the sentence.
 		 */
-		const dataPath = `${this.app.vault.configDir ?? ".obsidian"}/plugins/reel/data.json`;
+		const dataPath = `${this.app.vault.configDir}/plugins/reel/data.json`;
 		/*
 		 * Is there anything for the Test button to do?
 		 *

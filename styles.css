@@ -541,7 +541,7 @@ body {
 	text-overflow: ellipsis;
 }
 
-.reel-cell-poster:has(.reel-cell-cert) .reel-cell-flag {
+.reel-cell-poster.has-cert .reel-cell-flag {
 	top: 24px;
 	border-top-right-radius: 6px;
 }
@@ -7385,7 +7385,7 @@ input.reel-input {
 }
 
 .reel-error-state .reel-empty-body {
-	font-family: ui-monospace, Menlo, Consolas, monospace;
+	font-family: var(--font-monospace, Menlo, Consolas, monospace);
 	font-size: var(--reel-text-caption);
 	word-break: break-word;
 }
@@ -11093,7 +11093,7 @@ input.reel-input {
 
 /* Poster strips keep their own line — a row of artwork is the content, not a
    measurement, so it cannot become a background. */
-.reel-view .reel-stats .reel-chart .reel-chart-row:has(.reel-chart-strip) .reel-chart-head {
+.reel-view .reel-stats .reel-chart .reel-chart-row.has-strip .reel-chart-head {
 	margin-bottom: var(--reel-space-2);
 }
 
@@ -17367,7 +17367,7 @@ body:not(.is-phone) .reel-modal .reel-setup-copy {
 	color: var(--color-red);
 }
 
-.reel-cell-poster:has(.reel-cell-cert) .reel-cell-flag {
+.reel-cell-poster.has-cert .reel-cell-flag {
 	top: 4px;
 	border-radius: 50%;
 }

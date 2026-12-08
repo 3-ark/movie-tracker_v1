@@ -1117,6 +1117,7 @@ function bars(el: HTMLElement, title: string, data: Bar[], suffix = "", plugin?:
 		// a second, wrong one under it was the complaint.
 		const posters = plugin && !d.noPosters ? (d.entries ?? []) : [];
 		if (posters.length) {
+			row.addClass("has-strip");
 			const strip = row.createDiv({ cls: "reel-chart-strip" });
 			// Capped: a prolific director would otherwise push every other row
 			// off the screen, and the count is already stated above.

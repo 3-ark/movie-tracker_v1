@@ -60,7 +60,7 @@ export class SearchModal extends SuggestModal<TmdbSearchResult> {
 
 	/** Obsidian's onOpen empties the box, so a carried-over query is set after it. */
 	onOpen(): void {
-		super.onOpen();
+		void super.onOpen();
 		if (this.startQuery) {
 			this.inputEl.value = this.startQuery;
 			this.inputEl.dispatchEvent(new Event("input"));

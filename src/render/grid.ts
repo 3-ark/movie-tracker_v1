@@ -146,7 +146,10 @@ export function renderPosterGrid(plugin: ReelPlugin, el: HTMLElement, rows: Entr
 		 * A card then reads the same whatever is on it, and a missing piece
 		 * leaves its corner empty rather than moving another one.
 		 */
-		if (entry.certification) posterEl.createDiv({ cls: "reel-cell-cert", text: entry.certification });
+		if (entry.certification) {
+			posterEl.addClass("has-cert");
+			posterEl.createDiv({ cls: "reel-cell-cert", text: entry.certification });
+		}
 		if (entry.liked) posterEl.createDiv({ cls: "reel-cell-heart", text: "♥" });
 		else if (entry.status === "watchlist") {
 			const flag = posterEl.createDiv({ cls: "reel-cell-flag", attr: { "aria-hidden": "true" } });
