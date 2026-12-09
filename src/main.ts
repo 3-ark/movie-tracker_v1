@@ -27,7 +27,6 @@ import { registerHeaderProcessor } from "./render/header";
 import { registerLibraryBlocks } from "./render/library";
 import { registerStatsBlock } from "./render/stats";
 import { registerUpNextBlock, UpNextService } from "./render/upnext";
-import { registerDiaryBlock } from "./render/diary";
 import { registerCalendarBlock } from "./render/calendar";
 import { REEL_VIEW, ReelView } from "./view";
 import { policyBreach, ContentPolicy } from "./content";
@@ -136,7 +135,6 @@ export default class ReelPlugin extends Plugin {
 		registerLibraryBlocks(this);
 		registerStatsBlock(this);
 		registerUpNextBlock(this);
-		registerDiaryBlock(this);
 		registerCalendarBlock(this);
 
 		this.registerCommands();
@@ -415,10 +413,6 @@ export default class ReelPlugin extends Plugin {
 		// and "open, then click a tab" is two steps where one will do.
 		for (const [id, tab, name] of [
 			["open-discover", "discover", "Open discover"],
-			["open-rate", "rate", "Open rate"],
-			["open-upnext", "upnext", "Open up next"],
-			["open-diary", "diary", "Open diary"],
-			["open-stats", "stats", "Open stats"],
 		] as const) {
 			this.addCommand({
 				id,

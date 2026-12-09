@@ -19,7 +19,7 @@ import { unlink } from "../library";
 import { formatMinutes, daysBetween, prettyDate, todayISO } from "../util/dates";
 import { rangeCount } from "../util/ranges";
 import { MAX_STARS, STEP } from "../util/ratings";
-import { viewings } from "./diary";
+import { viewings } from "../util/viewings";
 import { renderEmpty } from "../ui/empty";
 import { setSelected } from "../ui/a11y";
 import { attachOpinion, opinionOf } from "../ui/personBadge";

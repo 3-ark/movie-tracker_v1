@@ -20,7 +20,6 @@ import { paintUpNext } from "./render/upnext";
 import { paintOnThisDay } from "./render/onthisday";
 import { paintUpcoming } from "./render/calendar";
 import { paintStats } from "./render/stats";
-import { viewings, paintDiaryRows } from "./render/diary";
 import { sortEntries } from "./render/query";
 import { redact } from "./secrets";
 import { renderEmpty } from "./ui/empty";
@@ -34,14 +33,13 @@ import { measure, stampWidth, stampChromeInsets, topInset, sizeBody } from "./ut
 
 export const REEL_VIEW = "reel-view";
 
-type Tab = "library" | "discover" | "rate" | "upnext" | "diary" | "stats";
+type Tab = "library" | "discover" | "rate" | "upnext" | "stats";
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
 	{ id: "library", label: "Library", icon: "layout-grid" },
 	{ id: "discover", label: "Discover", icon: "compass" },
 	{ id: "rate", label: "Rate", icon: "star" },
 	{ id: "upnext", label: "Up next", icon: "play" },
-	{ id: "diary", label: "Diary", icon: "calendar-days" },
 	{ id: "stats", label: "Stats", icon: "bar-chart-3" },
 ];
 
@@ -72,7 +70,6 @@ export class ReelView extends ItemView {
 	 * arrival is why the other tabs felt like different apps.
 	 */
 	private filters: FilterState = emptyFilters();
-	private diaryYear: number | null = null;
 	private bodyEl!: HTMLElement;
 	/** Non-null when the detail screen is showing instead of the list. */
 	private detail: DetailScreen | null = null;
@@ -681,7 +678,7 @@ export class ReelView extends ItemView {
 	 * screen that throws never gets to clean up, and this has to hold even then.
 	 */
 	private clearScreenClasses(): void {
-		this.bodyEl.removeClasses(["reel-discover", "reel-detail", "reel-stats", "reel-rate", "reel-upnext", "reel-diary"]);
+		this.bodyEl.removeClasses(["reel-discover", "reel-detail", "reel-stats", "reel-rate", "reel-upnext"]);
 	}
 
 	/**
@@ -755,9 +752,6 @@ export class ReelView extends ItemView {
 			// Upcoming lives here rather than in its own tab: "what am I part
 			// way through" and "what's about to air" are the same question.
 			paintUpcoming(this.plugin, this.bodyEl.createDiv({ cls: "reel-upcoming-section" }));
-		} else if (this.tab === "diary") {
-			this.paintFilters({ showSort: false });
-			this.paintDiary();
 		} else {
 			// Films and shows answer different questions — hours of film and
 			// episodes watched aren't comparable — so the tab scopes. It used to
@@ -1483,75 +1477,6 @@ export class ReelView extends ItemView {
 			sub: at ? `${lead.title} — up to S${at.season}E${at.episode}` : lead.title,
 			subject: lead,
 			compact: true,
-		});
-	}
-
-	private paintDiary(): void {
-		// The ```diary``` block took a year and the tab didn't, so the tab
-		// could only ever show everything.
-		const all = viewings(this.scoped());
-		const years = [...new Set(all.map((v) => v.date.slice(0, 4)))].sort().reverse();
-		if (years.length > 1) {
-			this.filterEl.removeClass("is-empty");
-			const bar = this.filterEl.createDiv({ cls: "reel-chips" });
-			const chip = (label: string, active: boolean, year: number | null) => {
-				const b = bar.createEl("button", { cls: "reel-chip", text: label });
-				setSelected(b, active);
-				b.addEventListener("click", () => {
-					this.diaryYear = year;
-					this.paint();
-				});
-			};
-			chip("All time", this.diaryYear == null, null);
-			for (const y of years) chip(y, this.diaryYear === Number(y), Number(y));
-		}
-
-		const rows = this.diaryYear ? all.filter((v) => v.date.startsWith(String(this.diaryYear))) : all;
-
-		/*
-		 * The diary wears the most recent thing in it — which, unlike the other
-		 * tabs, changes when you change the year filter. That is the point: the
-		 * band is a statement about the set you are looking at, not about the
-		 * library in general.
-		 */
-		if (rows.length) {
-			const newest = rows[0];
-			paintHero(this.plugin, this.bodyEl, {
-				label: this.diaryYear ? String(this.diaryYear) : "Diary",
-				title: `${rows.length} viewing${rows.length === 1 ? "" : "s"}`,
-				sub: `Most recently — ${newest.entry.title}`,
-				subject: newest.entry,
-				compact: true,
-			});
-		}
-
-		if (!rows.length) {
-			const none = this.bodyEl.createDiv({ cls: "reel-empty" });
-			none.createDiv({ text: "No viewings logged yet." });
-			const first = none.createEl("button", { cls: "reel-btn mod-cta", text: "Log something you've watched" });
-			first.addEventListener("click", () => this.plugin.openSearch());
-			return;
-		}
-
-		const list = this.bodyEl.createDiv({ cls: "reel-diary" });
-		/*
-		 * The same renderer the ```diary``` block uses.
-		 *
-		 * This loop used to be written out again here, and the two copies had
-		 * drifted: the block's rows announce themselves to a screen reader and
-		 * carry the year, and this one — the screen actually opened every day —
-		 * did neither. Sharing it is what stops that happening a second time.
-		 *
-		 * The review pane is the one real difference. The diary is a list of
-		 * viewings and a review is a fact about one viewing, so this is the only
-		 * screen where the date match is exact: a rewatch shows its own review
-		 * rather than the most recent one. Silent when there is nothing, because
-		 * an empty prompt on four hundred rows would be four hundred pieces of
-		 * furniture.
-		 */
-		paintDiaryRows(this.plugin, list, rows.slice(0, 400), (v) => this.openDetail(v.entry), {
-			extras: (body, v) =>
-				paintReviews(this.plugin, body, v.entry, { onlyDate: v.date, heading: "", lazy: true }),
 		});
 	}
 

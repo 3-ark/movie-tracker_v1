@@ -14,7 +14,7 @@
 import type ReelPlugin from "../main";
 import { onThisDay, type Anniversary } from "../util/milestones";
 import { todayISO, prettyDate } from "../util/dates";
-import { viewings } from "./diary";
+import { viewings } from "../util/viewings";
 
 export function paintOnThisDay(plugin: ReelPlugin, container: HTMLElement): void {
 	const rows = viewings(plugin.visible(plugin.library.all()));
