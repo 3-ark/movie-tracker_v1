@@ -8,7 +8,7 @@ No Dataview dependency. No Node APIs. `isDesktopOnly: false` and meant it.
 
 ## Why one note per title
 
-`[[Dune (2021)]]` from a daily note or a Canvas links to something. That's the whole reason to do this in Obsidian rather than in Letterboxd — so a viewing isn't a row in someone else's database, it's a note you can link to, write in, and back up.
+`[[Dune (2021)]]` from a note or a Canvas links to something. That's the whole reason to do this in Obsidian rather than in Letterboxd — so a viewing isn't a row in someone else's database, it's a note you can link to, write in, and back up.
 
 So: one note per film, one note per **show** — not per season, and never per episode. 62 episodes of Breaking Bad as 62 notes would wreck the metadata cache and give nothing back.
 
@@ -452,9 +452,7 @@ never transmitted anywhere — they exist only as markdown in your vault.
 **What the plugin writes:** notes in your films and series folders, poster
 `.jpg` files in the poster folder, response caches under
 `.obsidian/plugins/reel/cache/`, and settings in
-`.obsidian/plugins/reel/data.json`. It appends to today's daily note only if
-you turn that on, and never creates one. Nothing is written outside those
-places.
+`.obsidian/plugins/reel/data.json`. Nothing is written outside those places.
 
 **Your API keys** are encrypted at rest by default. See
 [SECURITY.md](SECURITY.md) for the threat model, including what it does *not*

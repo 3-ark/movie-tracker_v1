@@ -15,8 +15,6 @@ import {
 	describeHealth,
 	featureHealth,
 } from "./health";
-import { dailyStatus, previewLine, scanDaily, suggestDailyFolders } from "./util/dailynote";
-import { todayISO } from "./util/dates";
 import { redact } from "./secrets";
 import { SetupSheet } from "./ui/setupSheet";
 
@@ -53,12 +51,8 @@ export interface ReelSettings {
 	region: string;
 	includeSpecials: boolean;
 
-	/* Reviews and daily notes */
+	/* Reviews */
 	askForReview: boolean;
-	linkFromDailyNote: boolean;
-	dailyNotePrefix: string;
-	/** Folder holding daily notes. Empty means the vault root. */
-	dailyNoteFolder: string;
 	/** Last day the returning-series refresh ran, per vault. */
 	lastEpisodeCheck: string;
 	/** TMDB ids dismissed in Discover. "Not interested" has to stick. */
@@ -185,9 +179,6 @@ export const DEFAULT_SETTINGS: ReelSettings = {
 	includeSpecials: false,
 
 	askForReview: true,
-	linkFromDailyNote: false,
-	dailyNotePrefix: "- Watched",
-	dailyNoteFolder: "",
 	lastEpisodeCheck: "",
 	dismissedIds: [],
 	people: {},
@@ -386,10 +377,9 @@ export class ReelSettingTab extends PluginSettingTab {
 			{
 				id: "reviews",
 				title: "Reviews",
-				keywords: "daily note journal rating prompt template",
+				keywords: "rating prompt template",
 				summary: () =>
-					`${yes(s.askForReview, "Asks after watching", "Never asks")}` +
-					`${yes(s.linkFromDailyNote, " · linked from daily notes", "")}`,
+					`${yes(s.askForReview, "Asks after watching", "Never asks")}`,
 				render: (el) => this.renderReviews(el),
 			},
 			{
@@ -1364,8 +1354,7 @@ export class ReelSettingTab extends PluginSettingTab {
 		el.createDiv({
 			cls: "reel-callout",
 			text:
-				"Everything Reel writes lives under these four folders and its own plugin folder. " +
-				"It never creates notes anywhere else — the daily-note link, if you turn it on, only appends to a note you already have.",
+				"Everything Reel writes lives under these four folders and its own plugin folder.",
 		});
 	}
 
@@ -1594,112 +1583,6 @@ export class ReelSettingTab extends PluginSettingTab {
 	 * to say, and a check that guessed would reject every model released after
 	 * this release.
 	 */
-	private dailyFolderField(el: HTMLElement): void {
-		// One scan per render, off the same vault index the folder fields use.
-		const scan = scanDaily([...this.vaultIndex().files]);
-		const today = todayISO();
-		const wrap = el.createDiv({ cls: "reel-folder-field" });
-		let input: HTMLInputElement | null = null;
-
-		const apply = debounce(
-			async (v: string) => {
-				this.plugin.settings.dailyNoteFolder = normaliseFolder(v);
-				await this.plugin.saveSettings();
-			},
-			600,
-			true
-		);
-
-		const status = createDiv();
-		const list = createDiv();
-		list.className = "reel-folder-suggest";
-
-		const refresh = (raw: string): void => {
-			const said = dailyStatus(raw, scan, today);
-			status.setText(said.text);
-			status.className = `reel-folder-status is-${said.tone}`;
-
-			list.empty();
-			// Only worth offering when the current answer is wrong. Once the
-			// folder holds dated notes, the question is settled.
-			const here = normaliseFolder(raw);
-			const hits = said.tone === "warn" ? suggestDailyFolders(scan).filter((f) => f !== here) : [];
-			for (const folder of hits) {
-				const b = list.createEl("button", { cls: "reel-folder-chip", text: folder || "(vault root)" });
-				b.setAttr("aria-label", `Use ${folder || "the vault root"}`);
-				b.addEventListener("click", () => {
-					if (input) input.value = folder;
-					refresh(folder);
-					apply(folder);
-				});
-			}
-		};
-
-		new Setting(wrap)
-			.setName("Daily note folder")
-			.setDesc(
-				"Where your daily notes live — leave empty for the vault root. Files must be named YYYY-MM-DD.md. " +
-					"Reel asks rather than reading the Daily Notes plugin's configuration, which is undocumented API."
-			)
-			.addText((t) => {
-				// Cheaper than the folder inputs — no rescan — but it still
-				// rewrote data.json, which holds your encrypted keys, once per
-				// keypress.
-				t.setPlaceholder("e.g. Journal/Daily")
-					.setValue(this.plugin.settings.dailyNoteFolder)
-					.onChange((v) => {
-						refresh(v);
-						apply(v);
-					});
-				t.inputEl.addClass("reel-input");
-				t.inputEl.spellcheck = false;
-				input = t.inputEl;
-			});
-
-		const extra = wrap.createDiv({ cls: "reel-folder-extra" });
-		extra.appendChild(status);
-		extra.appendChild(list);
-
-		refresh(this.plugin.settings.dailyNoteFolder);
-	}
-
-	/**
-	 * The prefix, with the line it produces shown underneath.
-	 *
-	 * Its effect was invisible until the next time you happened to log a film
-	 * and then went and opened a different note. A preview costs nothing and
-	 * answers "what will this do" at the moment somebody is asking it.
-	 */
-	private dailyPrefixField(el: HTMLElement): void {
-		const wrap = el.createDiv({ cls: "reel-folder-field" });
-		const preview = createDiv();
-		preview.className = "reel-daily-preview";
-
-		const apply = debounce(
-			async (v: string) => {
-				this.plugin.settings.dailyNotePrefix = v || "- Watched";
-				await this.plugin.saveSettings();
-			},
-			600,
-			true
-		);
-
-		new Setting(wrap)
-			.setName("Daily note line prefix")
-			.setDesc("What Reel writes in front of the link.")
-			.addText((t) => {
-				t.setValue(this.plugin.settings.dailyNotePrefix).onChange((v) => {
-					preview.setText(previewLine(v));
-					apply(v);
-				});
-				t.inputEl.addClass("reel-input");
-			});
-
-		const extra = wrap.createDiv({ cls: "reel-folder-extra" });
-		extra.appendChild(preview);
-		preview.setText(previewLine(this.plugin.settings.dailyNotePrefix));
-	}
-
 	private renderMetadata(el: HTMLElement): void {
 		new Setting(el)
 			.setName("Link people and use wikilinks")
@@ -1766,19 +1649,6 @@ export class ReelSettingTab extends PluginSettingTab {
 					await this.plugin.saveSettings();
 				})
 			);
-
-		new Setting(el)
-			.setName("Link from today's daily note")
-			.setDesc("Appends a link when you log something. Only if today's daily note already exists — Reel will not create one.")
-			.addToggle((t) =>
-				t.setValue(this.plugin.settings.linkFromDailyNote).onChange(async (v) => {
-					this.plugin.settings.linkFromDailyNote = v;
-					await this.plugin.saveSettings();
-				})
-			);
-
-		this.dailyFolderField(el);
-		this.dailyPrefixField(el);
 	}
 
 	private renderContent(el: HTMLElement): void {

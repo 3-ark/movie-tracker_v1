@@ -1029,7 +1029,10 @@ export default class ReelPlugin extends Plugin {
 		}
 
 		this.storedRaw = (stored ?? {}) as Record<string, unknown>;
-		this.settings = Object.assign({}, DEFAULT_SETTINGS, stored ?? {});
+		delete this.storedRaw.linkFromDailyNote;
+		delete this.storedRaw.dailyNotePrefix;
+		delete this.storedRaw.dailyNoteFolder;
+		this.settings = Object.assign({}, DEFAULT_SETTINGS, this.storedRaw);
 		this.settingsLoaded = true;
 	}
 

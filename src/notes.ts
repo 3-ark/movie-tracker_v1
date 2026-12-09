@@ -88,7 +88,6 @@ export class NoteWriter {
 		});
 
 		if (log.review?.trim()) await this.appendReview(file, log.date, log.rating, log.review);
-		await this.linkFromDailyNote(file);
 		this.plugin.undo.recordCreation(file, `adding ${meta.title}`);
 		// Enrichment runs after the note exists, so a slow or missing
 		// third-party service delays extra fields rather than the note itself.
@@ -125,7 +124,6 @@ export class NoteWriter {
 		});
 
 		if (log.review?.trim()) await this.appendReview(file, log.date, log.rating, log.review);
-		await this.linkFromDailyNote(file);
 		this.plugin.undo.recordCreation(file, `adding ${meta.name}`);
 		void this.enrich(file, {
 			title: meta.name,
@@ -285,7 +283,6 @@ export class NoteWriter {
 		});
 
 		if (log.review?.trim()) await this.appendReview(file, log.date, log.rating, log.review);
-		await this.linkFromDailyNote(file);
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -718,54 +715,6 @@ export class NoteWriter {
 				this.refreshDerived(fm);
 			});
 		}
-	}
-
-	/* ------------------------------------------------------------------ */
-	/* Daily note                                                          */
-	/* ------------------------------------------------------------------ */
-
-	/**
-	 * Append a link to today's daily note, if one exists.
-	 *
-	 * Deliberately does not *create* the daily note: a tracker inventing files
-	 * in someone's journal folder is exactly the kind of spread the folder
-	 * settings exist to prevent. No daily note today means nothing happens.
-	 */
-	private async linkFromDailyNote(file: TFile): Promise<void> {
-		if (!this.plugin.settings.linkFromDailyNote) return;
-		try {
-			const path = this.dailyNotePath();
-			if (!path) return;
-			const daily = this.plugin.app.vault.getAbstractFileByPath(path);
-			if (!(daily instanceof TFile)) return;
-
-			const link = this.plugin.app.fileManager.generateMarkdownLink(file, daily.path);
-			const existing = await this.plugin.app.vault.cachedRead(daily);
-			if (existing.includes(file.basename)) return; // already mentioned today
-
-			const prefix = this.plugin.settings.dailyNotePrefix || "- Watched";
-			await this.plugin.app.vault.append(daily, `\n${prefix} ${link}`);
-		} catch (e) {
-			console.warn("Reel: daily note link skipped â€”", redact(e));
-		}
-	}
-
-	/**
-	 * Today's daily note, from Reel's own setting.
-	 *
-	 * An earlier version read the core Daily Notes plugin's configuration
-	 * through `app.internalPlugins`. That is undocumented API: it can change
-	 * without notice, and reaching into another plugin's internals is the kind
-	 * of thing a reviewer is right to flag. A folder setting is one field the
-	 * user fills in once, and it cannot break.
-	 *
-	 * Only `YYYY-MM-DD` filenames are supported. Matching arbitrary date
-	 * formats would mean a date-parsing library for a convenience feature.
-	 */
-	private dailyNotePath(): string | null {
-		const folder = (this.plugin.settings.dailyNoteFolder ?? "").replace(/^\/+|\/+$/g, "");
-		const name = todayISO();
-		return normalizePath(folder ? `${folder}/${name}.md` : `${name}.md`);
 	}
 
 	/* ------------------------------------------------------------------ */
