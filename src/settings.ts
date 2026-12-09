@@ -109,14 +109,6 @@ export interface ReelSettings {
 	 */
 	setupTicks: Record<string, number[]>;
 	/**
-	 * The version whose update notes have been read.
-	 *
-	 * Empty on an install that predates the notes screen, which is treated as
-	 * "nothing to catch up on" rather than as version zero — replaying eight
-	 * releases at someone who has been running them all is not news.
-	 */
-	lastSeenVersion: string;
-	/**
 	 * How the library is laid out, and by what.
 	 *
 	 * Persisted because they are statements about how you like to look at your
@@ -188,7 +180,6 @@ export const DEFAULT_SETTINGS: ReelSettings = {
 	// install, none of it is what you came for.
 	settingsOpen: ["setup"],
 	setupTicks: {},
-	lastSeenVersion: "",
 	libraryLayout: "grid",
 	librarySort: "watched",
 	librarySortFlip: false,

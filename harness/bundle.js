@@ -11161,7 +11161,6 @@ ${body}
     // install, none of it is what you came for.
     settingsOpen: ["setup"],
     setupTicks: {},
-    lastSeenVersion: "",
     libraryLayout: "grid",
     librarySort: "watched",
     librarySortFlip: false,
@@ -14537,70 +14536,6 @@ ${body}
     const actions = modal.createDiv({ cls: "reel-log-actions" });
     actions.createEl("button", { cls: "reel-btn mod-cta", text: "Add without rating" });
     actions.createEl("button", { cls: "reel-btn", text: "Cancel" });
-  }
-  function whatsnew(root) {
-    const modal = root.createDiv({ cls: "reel-modal reel-whatsnew reel-sheet" });
-    const head = modal.createDiv({ cls: "reel-wn-head" });
-    head.createDiv({ cls: "reel-wn-eyebrow", text: "Reel" });
-    head.createDiv({ cls: "reel-wn-title", text: "What's new" });
-    head.createDiv({
-      cls: "reel-wn-headline",
-      text: "Reel tells you what it changed, and Stats reads like a page rather than a pile of numbers."
-    });
-    const body = modal.createDiv({ cls: "reel-wn-body" });
-    const releases = [
-      [
-        "0.8.8",
-        "20 August 2026",
-        "",
-        [
-          [
-            "new",
-            "This screen. After an update, Reel shows what changed since the version you were on.",
-            "Reel updates through BRAT, which swaps the file out silently. Everything fixed here was something you reported, and there was no way to tell it had landed."
-          ],
-          ["better", "Stats headline numbers sit on their own cards with the unit beside them."]
-        ]
-      ],
-      [
-        "0.8.7",
-        "20 August 2026",
-        "The search box stops fighting Obsidian's floating + button.",
-        [
-          [
-            "fixed",
-            "The + button no longer sits on top of the search field.",
-            "Reel was looking for a full-width toolbar and a round corner button never matched."
-          ],
-          ["fixed", "The magnifier no longer prints over the first characters you type."]
-        ]
-      ],
-      [
-        "0.8.6",
-        "20 August 2026",
-        "The search field docks above the keyboard and stays there.",
-        [["better", "While searching, the field sits just above the keyboard."]]
-      ]
-    ];
-    for (const [version, date, summary, changes] of releases) {
-      const sec = body.createDiv({ cls: "reel-wn-release" });
-      const bar = sec.createDiv({ cls: "reel-wn-relhead" });
-      bar.createSpan({ cls: "reel-wn-version", text: version });
-      bar.createSpan({ cls: "reel-wn-date", text: date });
-      if (summary)
-        sec.createDiv({ cls: "reel-wn-relsummary", text: summary });
-      const list2 = sec.createDiv({ cls: "reel-wn-list" });
-      for (const [kind, what, note] of changes) {
-        const row = list2.createDiv({ cls: `reel-wn-item is-${kind}` });
-        row.createSpan({ cls: "reel-wn-kind", text: kind === "new" ? "New" : kind === "better" ? "Better" : "Fixed" });
-        const text2 = row.createDiv({ cls: "reel-wn-text" });
-        text2.createDiv({ cls: "reel-wn-what", text: what });
-        if (note)
-          text2.createDiv({ cls: "reel-wn-note", text: note });
-      }
-    }
-    const actions = modal.createDiv({ cls: "reel-log-actions reel-wn-actions" });
-    actions.createEl("button", { cls: "reel-btn mod-cta", text: "Got it" });
   }
   function passphrase(root) {
     const modal = root.createDiv({ cls: "reel-modal reel-sheet reel-prompt" });

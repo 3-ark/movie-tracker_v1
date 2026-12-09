@@ -33,7 +33,6 @@ import { policyBreach, ContentPolicy } from "./content";
 import { redact } from "./secrets";
 import { uiSnapshot } from "./ui/snapshot";
 import { confirm } from "./ui/confirm";
-import { showChangelog, showWhatsNewIfUpdated } from "./ui/whatsNew";
 import { todayISO } from "./util/dates";
 import type { Entry, TmdbSearchResult } from "./types";
 import { TitlePage } from "./ui/titlePage";
@@ -121,7 +120,6 @@ export default class ReelPlugin extends Plugin {
 			 * dialog after the library load, so nothing races it for the
 			 * screen.
 			 */
-			void showWhatsNewIfUpdated(this);
 			// Keep the saved cast photos under their cap, and the folder hidden from the gallery.
 			if (this.settings.savePortraits) void this.people.trim();
 			// Titles that become watched get their poster saved, when that is the setting.
@@ -399,15 +397,6 @@ export default class ReelPlugin extends Plugin {
 
 	private registerCommands(): void {
 		this.addCommand({ id: "open-view", name: "Open library", icon: "reel", callback: () => void this.openView() });
-
-		// Reopenable on purpose. The dialog shows once per update, and "what was
-		// that thing it said?" is a question with an answer.
-		this.addCommand({
-			id: "whats-new",
-			name: "What's new",
-			icon: "reel",
-			callback: () => showChangelog(this),
-		});
 
 		// One command per tab: the palette is how a keyboard user navigates,
 		// and "open, then click a tab" is two steps where one will do.
