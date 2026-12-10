@@ -47,6 +47,7 @@ await esbuild.build({
 	entryPoints: [join(ROOT, "harness/main.ts")],
 	bundle: true,
 	format: "iife",
+	legalComments: "none",
 	alias: { obsidian: join(ROOT, "harness/shim.ts") },
 	outfile: join(ROOT, "harness/bundle.js"),
 	logLevel: "warning",

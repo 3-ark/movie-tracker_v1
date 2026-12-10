@@ -1,41 +1,3 @@
-/* ------------------------------------------------------------------ *
- * Reel
- *
- * Every colour is an Obsidian CSS variable, so switching theme — or using
- * a theme this was never tested against — can't produce unreadable text.
- * Every interactive target is at least 44px. Nothing depends on :hover.
- * ------------------------------------------------------------------ */
-
-/* `dvh`, not `vh`.
- *
- * On mobile Safari and Chrome, `vh` is the viewport with the address bar
- * *hidden* — the largest it ever gets. A sheet sized to 88vh is therefore
- * taller than the visible page whenever the bar is showing, which puts its
- * footer buttons off screen until you scroll the bar away. `dvh` tracks the
- * viewport as it actually is at that moment.
- *
- * `vh` stays as the fallback on the line above each: the two units are
- * independent, and an engine that does not know `dvh` drops the whole
- * declaration rather than falling back to something sensible.
- */
-
-/* ------------------------------------------------------------------ *
- * Tokens
- *
- * On `body`, and that is a deliberate correction rather than laziness.
- * These lived on `.reel-block` — the wrapper around a ```films``` code
- * block — while `--reel-radius` is used in 42 rules, most of which are in
- * the Reel view and inherit nothing from `.reel-block`. A `var()` with no
- * fallback and no definition makes the whole declaration invalid, so
- * `border-radius: var(--reel-radius)` silently computed to 0 and every
- * card, poster and panel in the view had square corners. Nothing errored;
- * it just looked cheap.
- *
- * `body` is safe here because every name is `--reel-` prefixed, so nothing
- * can collide, and because Reel's modals and menus render at body level
- * where a view-scoped definition would not reach them.
- * ------------------------------------------------------------------ */
-
 body {
 	/* A 4px scale. The value of a scale is not that 12 is better than 14 —
 	   it is that two sections separated by different-but-similar numbers
@@ -76,19 +38,7 @@ body {
 	   merely darker near its edge. Raised for things resting on the page,
 	   overlay for things floating over it, and the poster shadow, which is
 	   its own thing because artwork needs a harder edge than a panel. */
-	/*
-	 * Two stops each, not one.
-	 *
-	 * A single blur is a grey rectangle offset downwards; real light gives a
-	 * tight contact shadow where the object nearly touches the surface and a
-	 * wide soft one further out. Two stops is the cheapest convincing version
-	 * of that, and it is the difference between an element that sits on the
-	 * page and one that looks pasted onto it.
-	 *
-	 * Same total darkness as the single-stop versions they replace. This is a
-	 * redistribution, not more shadow — the pass that cut 32 shadows down to
-	 * three levels was right, and this keeps all three.
-	 */
+
 	--reel-shadow-raised: 0 1px 1px rgba(0, 0, 0, 0.10), 0 2px 6px rgba(0, 0, 0, 0.10);
 	--reel-shadow-overlay: 0 2px 6px rgba(0, 0, 0, 0.14), 0 12px 32px rgba(0, 0, 0, 0.26);
 	--reel-shadow-poster: 0 1px 2px rgba(0, 0, 0, 0.12), 0 6px 18px rgba(0, 0, 0, 0.18);
@@ -1592,17 +1542,6 @@ input.reel-input {
  * A desktop header, rather than a phone's header stretched wide.     *
  * ================================================================== */
 
-/*
- * Measured on a 1000px-tall pane: the search field (65px), the tabs (64px) and
- * the filter rows (118px) took 247px before a single poster — a quarter of the
- * screen spent on chrome every time the app opens.
- *
- * A tab stacks its icon above its label because that is what a phone's bottom
- * bar does, and stacked is why it is 65px. Side by side costs one line instead
- * of two and still clears 44px, which is the number `touchTargets44` holds
- * every control to at every width — so this buys back the height by changing
- * the shape, never by shrinking the target.
- */
 .reel-view.is-w700 .reel-tab {
 	flex-direction: row;
 	gap: var(--reel-space-2);
@@ -1620,21 +1559,6 @@ input.reel-input {
 	max-width: 760px;
 }
 
-/*
- * The tab row starts where every other row starts.
- *
- * `max-width: 760px` with automatic side margins centres it, so on a 1280px
- * window the tabs ran 260–1020 while the search field, the filters, the
- * grid and the count line all ran 24–1100. One row out of five sitting
- * 236px inboard of the other four is the "nothing lines up" that a screenshot
- * shows immediately and no check was asking about.
- *
- * Widening the row is not the fix on its own — each tab is `flex: 1 1 0`, so
- * a full-width row would simply spread six tabs across 1076px. They become
- * natural-width and left-aligned, and the row's own bottom border runs the
- * full width behind them, which is what a tab strip on a desktop looks like:
- * the rule spans the pane, the tabs sit at its start, the active one marks
- * itself against it. */
 .reel-view.is-w700:not(.is-phone) .reel-tabs {
 	/* 1100 and not `none`. The tab row is a direct child of the view, so a
 	 * full-width row runs the whole pane — 12 to 1268 on a 1280px window —
@@ -1655,43 +1579,12 @@ input.reel-input {
 	flex: 0 0 auto;
 }
 
-/*
- * A pinned header pins to the top, not to 8px below it.
- *
- * `position: sticky` measures its offsets from the scrollport's *padding* box,
- * and the body carries `padding-top: 8px`. So every sticky header in the app —
- * the bar on a title's page, the month divider in the diary — settled 8px down
- * from the edge, and the page kept scrolling through the band it left behind.
- * Probed while scrolled: an 8px gap above the bar with `reel-hero-body`, the
- * artwork, painted inside it. Posters slide through a slot above a bar that
- * looks like it should have stopped them, which is the tell that the bar is
- * floating rather than fixed to anything.
- *
- * Subtracting the padding puts the pinned edge back on the scrollport edge, so
- * the header covers what passes under it. Read from the same variable the
- * padding is written with, because two numbers that must agree should only be
- * written once.
- */
 .reel-view.is-w700 .reel-detail-bar,
 .reel-view.is-w700 .reel-diary-month,
 .reel-view.is-w700 .reel-view-body .reel-chips {
 	top: calc(-1 * var(--reel-body-pad-top, 8px));
 }
 
-/*
- * A tab is a tab, not a balloon.
- *
- * The active tab was drawing a rounded outline around itself, which is not a
- * decision anyone made — it is two resets meeting. `:where(…) button` sets
- * `border-color: currentcolor` with `border-width: medium` to strip the host
- * theme's button skin, and `.reel-view .reel-tab` sets a pill radius. So an
- * active tab, whose `currentcolor` is the accent, drew a 999px-radius accent
- * border on three sides with the underline hanging off the fourth. Measured:
- * `border-radius: 999px`, `border-top: 2px` in the accent.
- *
- * A tool says which view is open with one line under one word. Square, one
- * edge, no outline.
- */
 .reel-view.is-w700 .reel-tab {
 	border-radius: 0;
 	border-top: none;
@@ -12892,19 +12785,7 @@ input.reel-input {
  * as two rows. Side by side they cost one row instead of two, and read better
  * for it: the button is now visibly attached to the thing it refreshes.
  */
-/*
- * The taste note and Refresh, on one row.
- *
- * The head was already `display: flex`, which is why this looked right in the
- * source and wrong on screen: `flex-wrap: wrap` was set too, and a wrapping
- * flex line breaks *before* it shrinks. The note's max-content width is a whole
- * sentence, far wider than the 295px available, so it claimed its own line and
- * pushed the button below it — 75px spent on two things that fit in 44.
- *
- * `flex-basis: 0` is the part that matters. With `auto` the item asks for its
- * content width and wraps; with `0` it asks for nothing and grows into whatever
- * is left over after the button, which is what shrink-to-fit means here.
- */
+
 .reel-discover-head {
 	flex-wrap: nowrap;
 }
@@ -12967,14 +12848,6 @@ input.reel-input {
 	opacity: 0.55;
 }
 
-/*
- * And it fades out to the right.
- *
- * "Blurred to white" — the row should dissolve into the card rather than stop
- * at a hard edge, which is the difference between a tint and a block of
- * colour. The gradient is in the theme's own background, so it works in both
- * modes and under this cream theme without being told about either.
- */
 .reel-chart-fill.has-wash::after {
 	content: "";
 	position: absolute;
@@ -13006,22 +12879,6 @@ input.reel-input {
 /* The active filter chip, at the size a chip actually is               */
 /* ==================================================================== */
 
-/*
- * Reported twice now, and the screenshot says why the first attempt missed.
- *
- * The chip is drawn as two halves so the label and the x can do different
- * things. The x half was picking up a background of its own — so what shipped
- * was a dark pill with a lighter rounded square welded to its right end, which
- * reads as two buttons stuck together rather than one chip with a dismiss on
- * it. The extra tone is most of why it looked oversized: two visible slabs
- * occupy the eye like two controls.
- *
- * `!important` here, and it is the right call rather than laziness: this is
- * resetting a *theme's* button styling, and themes load after plugins, so an
- * equal-specificity rule loses on source order no matter how it is written.
- * The alternative is guessing at a selector long enough to outrank whatever
- * this theme happens to use, on a phone I cannot inspect.
- */
 .reel-filter-tag-label,
 .reel-filter-tag-x {
 	background: none !important;
@@ -13063,23 +12920,6 @@ input.reel-input {
 /* The heatmap, made readable                                           */
 /* ==================================================================== */
 
-/*
- * What the screenshot showed: a wall of beige with four blue specks in one
- * corner.
- *
- * The empty cell was `--background-modifier-border`. On GitHub's white card
- * that token's equivalent is a very pale grey and the empty grid recedes to
- * near-nothing, which is the whole trick — you see the marks, not the field.
- * Under this cream theme the same token is a mid-beige, *darker* than the card
- * it sits on, so 363 empty days rendered as 363 solid squares and the four
- * days that actually had something on them were the least visible thing in
- * the chart.
- *
- * The empty state is now drawn from the accent at very low alpha, so it holds
- * the grid's shape and stops competing with the data. Same construction the
- * rest of the stats page already uses, so it follows the artwork tint and
- * works in both modes without being told which one it is in.
- */
 .reel-view .reel-stats .reel-heatmap-cell {
 	background: hsl(var(--reel-accent-h, 220) var(--reel-accent-s, 12%) var(--reel-accent-l, 40%) / 0.07);
 }
@@ -13090,14 +12930,6 @@ input.reel-input {
 	background: hsl(var(--reel-accent-h, 220) var(--reel-accent-s, 12%) var(--reel-accent-l, 40%) / 0.02);
 }
 
-/*
- * The four active levels, respaced.
- *
- * With the empty field pushed down to 7% the old level 1 sat almost on top of
- * it. The ramp now starts well clear of the field and ends at full accent, so
- * a single quiet day is unmistakably a day with something on it — which is the
- * common case in a library that is not logged every evening.
- */
 .reel-view .reel-stats .reel-heatmap-cell.is-l1 {
 	background: hsl(var(--reel-accent-h, 220) var(--reel-accent-s, 60%) var(--reel-accent-l, 50%) / 0.34);
 }
@@ -13136,14 +12968,6 @@ input.reel-input {
 	background: hsl(var(--reel-accent-h, 220) var(--reel-accent-s, 62%) var(--reel-accent-l, 46%) / 1);
 }
 
-/*
- * A little bigger, and round.
- *
- * 11px squares with a 2px radius read as pixels. 13px with a 4px radius reads
- * as a considered mark, and the difference across a whole grid is most of what
- * separates this from a debug view. It also puts the tap target within reach
- * of usable — these cells are clickable, and 11px never was.
- */
 .reel-view .reel-stats .reel-heatmap-grid {
 	--reel-heat-cell: 13px;
 	--reel-heat-gap: 3px;
@@ -13153,14 +12977,6 @@ input.reel-input {
 	border-radius: 4px;
 }
 
-/*
- * Room at the ends of the scroller.
- *
- * The grid butted straight against the clip edge, so the leftmost month label
- * was always sliced through — the screenshot caught "Feb" rendered as "b".
- * A cell's width of padding inside the scroller means the content runs out
- * before the edge does.
- */
 .reel-view .reel-stats .reel-heatmap-scroll {
 	padding-inline: 2px;
 }
@@ -13288,44 +13104,10 @@ input.reel-input {
 /* Muted text, guaranteed legible on whatever the page turns out to be  */
 /* ==================================================================== */
 
-/*
- * `--text-muted` is a theme's choice and some themes set it soft. On a light
- * palette with a mid-tone muted it lands around 4.1:1 against the page — under
- * the 4.5:1 floor, and a near miss is the worst kind, because nothing looks
- * broken. It stays readable indoors and is the first thing to vanish on a
- * phone outdoors, which is where this app is used.
- *
- * Reel leans on the token for labels on more than a dozen screens, so this is
- * stated once as a relationship rather than patched per screen.
- *
- * Derived from the theme's own two ends: the body colour, pulled a fixed
- * distance toward the page. That is what "muted" means, and expressing it as a
- * ratio makes it self-correcting — the mix lightens on a light theme and
- * darkens on a dark one, and keeps the theme's hue either way, because both
- * endpoints belong to the theme. No palette is assumed and none is preferred.
- *
- * It cannot read `--text-muted` itself: a custom property whose value
- * references the property being declared is a cycle, and a cycle makes the
- * declaration invalid — which silently restores the exact value being
- * corrected. That failure is invisible, so it is worth naming here.
- *
- * Scoped to Reel's own surfaces. The plugin does not get to restyle the user's
- * notes; it only guarantees its own screens.
- */
 .reel-view,
 .reel-modal {
 	--text-muted: color-mix(in srgb, var(--text-normal) 82%, var(--background-primary));
-	/*
-	 * `--text-faint` gets the same treatment, a step further out.
-	 *
-	 * It is the token themes make faintest, and it is the one Reel reaches for
-	 * on years, timestamps and secondary notes — small text, which needs *more*
-	 * contrast than body copy, not less. Left alone it lands around 4.3:1 on a
-	 * card, which is a near miss on the exact text least able to afford one.
-	 *
-	 * Still one step lighter than muted, so the three-level hierarchy the
-	 * design depends on survives; it is the floor that moves, not the order.
-	 */
+
 	--text-faint: color-mix(in srgb, var(--text-normal) 72%, var(--background-primary));
 }
 
@@ -13345,32 +13127,6 @@ input.reel-input {
 /* Reel's own controls set their own geometry                           */
 /* ==================================================================== */
 
-/*
- * Themes style `button`. Most of them do it at a specificity a plugin's single
- * class cannot beat — `button:not(button.clickable-icon)` is (0,2,0) — and they
- * set padding, a background and a radius on every button in the app.
- *
- * Reel builds a lot of its interface out of `<button>` because that is the
- * correct element for something you press. The consequence, once a theme like
- * that is loaded, is that Reel's controls silently inherit a geometry nobody
- * designed for them:
- *
- *   - Discover's card buttons grew past their slot and overlapped each other
- *     by 14–16px, so two adjacent controls shared a strip of screen and a tap
- *     in it was a coin toss.
- *   - Tab labels acquired a filled backdrop, which changed what their text had
- *     to be legible against and dropped several to 4.30:1.
- *
- * Neither is visible on the default theme, and neither is a mistake in the
- * markup. They are the cost of leaving geometry unstated and inheriting
- * whatever arrives.
- *
- * So Reel states it. These are the properties a theme has no business setting
- * on a plugin's internal controls — where they sit and how big they are —
- * declared on Reel's own classes. Colour is deliberately NOT reset here: a
- * theme changing what Reel's buttons look like is the theme working, and
- * fighting that would be the actual overreach.
- */
 .reel-view .reel-dcard-btn,
 .reel-view .reel-tab,
 .reel-view .reel-chip,
@@ -13382,13 +13138,6 @@ input.reel-input {
 	font-weight: inherit;
 }
 
-/*
- * The card buttons then re-state the padding they actually want, inside a slot
- * they are not allowed to outgrow. `min-width: 0` is the load-bearing half:
- * without it a flex item refuses to shrink below its content and pushes into
- * its neighbour, which is precisely how two 44px targets ended up sharing
- * 16px of screen.
- */
 .reel-view .reel-dcard-btn {
 	padding: var(--reel-space-2);
 	flex: 1 1 0;
@@ -13404,38 +13153,13 @@ input.reel-input {
 	border-radius: var(--reel-radius-full);
 }
 
-
-/*
- * The tick keeps its accent fill.
- *
- * `.reel-tick` is one class, (0,1,0). A theme's `button:not(...)` is (0,2,0)
- * and wins outright, so the tick lost its accent background and took the
- * theme's neutral button fill — while keeping `color: var(--text-on-accent)`,
- * which is white. A white check on a pale grey disc: 1.11:1, which is to say
- * invisible. The control still worked, still occupied its 44px, and showed
- * nothing at all.
- *
- * That is the worst shape a theme-compatibility bug can take. It is not a
- * layout shift anyone would notice in a screenshot of their own app, because
- * the eye supplies the missing tick from memory once you know where it is.
- *
- * `button.reel-tick` is (0,2,1) and settles it. Attaching the element name is
- * the cheapest way past a themed `button` rule, and it is honest about what it
- * is doing — this is Reel's button, and Reel says what colour it is.
- */
 .reel-view button.reel-tick {
 	background: var(--interactive-accent);
 	color: var(--text-on-accent);
 	border-color: transparent;
 }
 
-/*
- * Credit names reach 44px.
- *
- * They were 37px — under the target on a screen whose whole job is names you
- * tap to go somewhere. Padding rather than height, so the text keeps its own
- * line spacing and only the target grows.
- */
+
 .reel-view .reel-credit-name {
 	display: inline-flex;
 	align-items: center;
